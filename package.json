@@ -20,6 +20,7 @@
     "clean-out": "node -e \"require('fs').rmSync('out',{recursive:true,force:true})\"",
     "build-esbuild": "npm run clean-out && node esbuild.js",
     "build": "npm run build-esbuild && npm run compile",
+    "test:drwa": "node scripts/drwaComplianceHarness.mjs",
     "publish-package": "npm build && npm publish",
     "publish-package-next": "npm build && npm publish --tag next",
     "publish-yalc": "npm build && yalc publish --push --sig"

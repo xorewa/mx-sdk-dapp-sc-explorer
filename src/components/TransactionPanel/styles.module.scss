@@ -9,4 +9,61 @@
   &-card-container {
     /*Placeholder*/
   }
+  &-drwa-container {
+    /*Placeholder*/
+  }
+  &-drwa {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  &-drwa-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  &-drwa-badge-cleared {
+    background: #e7f6ec;
+    color: #1b5e20;
+  }
+  &-drwa-badge-restricted {
+    background: #fdecea;
+    color: #b71c1c;
+  }
+  &-drwa-badge-unverified {
+    background: #f1f3f5;
+    color: #455a64;
+  }
+  &-drwa-reason {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+  }
+  &-drwa-reason-label {
+    font-weight: 600;
+  }
+  &-drwa-reason-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+      'Courier New', monospace;
+  }
+  &-drwa-reason-hint {
+    font-family: inherit;
+    font-weight: 400;
+    color: #546e7a;
+  }
+  &-drwa-warning {
+    font-size: 0.8rem;
+    color: #ad1457;
+  }
+  &-drwa-footnote {
+    font-size: 0.75rem;
+    color: #607d8b;
+  }
 }

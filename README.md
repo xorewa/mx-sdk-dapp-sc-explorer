@@ -69,6 +69,27 @@ The address of the currently deployed SC is also required in order to upgrade
 
 ---
 
+## DRWA Compliance Display (Optional)
+
+The explorer can surface DRWA compliance outcomes for transactions when the API includes a `drwa` object on the transaction response. This is a **read-only** display that shows:
+
+- **Compliance status**: Cleared / Restricted / Unverified
+- **Denial reason** (when restricted)
+- **Mismatch warning** if a denial exists but the regulated flag is missing
+- **Footnote** clarifying the signal is on-chain only and not legal advice
+
+### Expected API shape
+
+The component reads the `drwa` payload from `/transactions/{hash}` responses. The minimal fields are:
+
+- `drwa.denialCode` (string, optional)
+- `drwa.denialMessage` (string, optional)
+- `drwa.hasComplianceSignal` (boolean, optional)
+- `drwa.isDrwa` or `drwa.regulated` (boolean, optional)
+
+If no `drwa` object is present, the DRWA panel is hidden.
+
+
 ## Prerequisites
 
 There are a couple of requirements that need to be met for the application to work properly.

@@ -8,7 +8,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import classNames from 'classnames';
 
-import { CardItem } from 'components';
+import { Badge, CardItem } from 'components';
 import { useSCExplorerContext } from 'contexts';
 import { withStyles } from 'hocs/withStyles';
 import { useGetTransaction, useUpdateDeployedContractDetails } from 'hooks';
@@ -16,10 +16,26 @@ import {
   MvxCopyButton,
   MvxTrim,
   TransactionServerStatusesEnum,
-  isContract
+  isContract,
+  DRWA_DENIAL_LABELS,
+  DrwaDetails,
+  DrwaStatus,
+  getDrwaStatusLabel,
+  parseDrwaDetails
 } from 'lib';
 import { Address, TransactionEvent } from 'lib/sdkCore';
 import { TransactionPanelUIType, TransactionEventIdentifierEnum } from 'types';
+
+const getDrwaBadgeClass = (status: DrwaStatus, styles: any) => {
+  switch (status) {
+    case 'cleared':
+      return styles?.transactionPanelDrwaBadgeCleared;
+    case 'restricted':
+      return styles?.transactionPanelDrwaBadgeRestricted;
+    default:
+      return styles?.transactionPanelDrwaBadgeUnverified;
+  }
+};
 
 export const TransactionPanelComponent = ({
   onClose,
@@ -39,6 +55,7 @@ export const TransactionPanelComponent = ({
 
   const [isTxStatusLoading, setIsTxStatusLoading] = useState(false);
   const [deployedContractAddress, setDeployedContractAddress] = useState('');
+  const [drwaDetails, setDrwaDetails] = useState<DrwaDetails | null>(null);
 
   // TODO - interpret Tx tvents
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -56,8 +73,9 @@ export const TransactionPanelComponent = ({
     ) {
       const { hash } = transactions[0];
       if (hash) {
-        const transaction = await getTransaction({ hash });
-        if (transaction) {
+        const txResult = await getTransaction({ hash });
+        if (txResult?.transaction) {
+          const { transaction, raw } = txResult;
           const transactionEvents = transaction?.logs?.events;
           if (transactionEvents) {
             setTransactionEvents(transactionEvents);
@@ -89,6 +107,8 @@ export const TransactionPanelComponent = ({
               }
             }
           }
+
+          setDrwaDetails(parseDrwaDetails(raw));
         }
       }
     }
@@ -165,6 +185,54 @@ export const TransactionPanelComponent = ({
                   <CardItem title='Contract Address' icon={faCogs}>
                     <MvxTrim text={deployedContractAddress} />
                     <MvxCopyButton text={deployedContractAddress} />
+                  </CardItem>
+                </div>
+              )}
+              {drwaDetails && (
+                <div
+                  className={classNames(
+                    globalStyles?.cardContainer,
+                    globalStyles?.cardItemContainer,
+                    customClassNames?.cardItemContainerClassName,
+                    styles?.transactionPanelCardContainer,
+                    styles?.transactionPanelDrwaContainer
+                  )}
+                >
+                  <CardItem title='DRWA Compliance'>
+                    <div className={classNames(styles?.transactionPanelDrwa)}>
+                      <Badge
+                        badgeValue={getDrwaStatusLabel(drwaDetails.status)}
+                        className={classNames(
+                          styles?.transactionPanelDrwaBadge,
+                          getDrwaBadgeClass(drwaDetails.status, styles)
+                        )}
+                      />
+                      {drwaDetails.status === 'restricted' && (
+                        <div className={classNames(styles?.transactionPanelDrwaReason)}>
+                          <span className={classNames(styles?.transactionPanelDrwaReasonLabel)}>
+                            Reason:
+                          </span>
+                          <span className={classNames(styles?.transactionPanelDrwaReasonValue)}>
+                            {drwaDetails.denialCode ?? 'Unknown DRWA denial'}
+                            {drwaDetails.denialCode &&
+                              DRWA_DENIAL_LABELS[drwaDetails.denialCode] && (
+                                <span className={classNames(styles?.transactionPanelDrwaReasonHint)}>
+                                  {' '}
+                                  ({DRWA_DENIAL_LABELS[drwaDetails.denialCode]})
+                                </span>
+                              )}
+                          </span>
+                        </div>
+                      )}
+                      {drwaDetails.isMismatch && (
+                        <div className={classNames(styles?.transactionPanelDrwaWarning)}>
+                          Mismatch: DRWA denial without regulated token flag
+                        </div>
+                      )}
+                      <div className={classNames(styles?.transactionPanelDrwaFootnote)}>
+                        Compliance status reflects on-chain DRWA signals only. It is not legal advice.
+                      </div>
+                    </div>
                   </CardItem>
                 </div>
               )}

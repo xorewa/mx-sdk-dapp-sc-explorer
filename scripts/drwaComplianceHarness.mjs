@@ -1,0 +1,55 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const assert = (condition, message) => {
+  if (!condition) {
+    throw new Error(message);
+  }
+};
+
+const run = async () => {
+  const modulePath = path.resolve('src/lib/drwa.js');
+  const moduleUrl = pathToFileURL(modulePath).href;
+  const drwa = await import(moduleUrl);
+
+  const { parseDrwaDetails, getDrwaStatusLabel, DRWA_DENIAL_LABELS } = drwa;
+
+  const denied = parseDrwaDetails({
+    drwa: { denialCode: 'DRWA_KYC_REQUIRED', isDrwa: true }
+  });
+  assert(denied?.status === 'restricted', 'denial should map to restricted');
+  assert(
+    getDrwaStatusLabel(denied.status) === 'Compliance: Restricted',
+    'restricted label mismatch'
+  );
+  assert(
+    DRWA_DENIAL_LABELS.DRWA_KYC_REQUIRED === 'KYC not approved',
+    'denial label mapping mismatch'
+  );
+  assert(
+    DRWA_DENIAL_LABELS.DRWA_TRAVEL_RULE_REQUIRED ===
+      'Travel rule attestation required',
+    'travel rule label mapping mismatch'
+  );
+
+  const cleared = parseDrwaDetails({
+    drwa: { hasComplianceSignal: true, isDrwa: true }
+  });
+  assert(cleared?.status === 'cleared', 'signal should map to cleared');
+
+  const unverified = parseDrwaDetails({});
+  assert(unverified === null, 'empty payload should return null');
+
+  const mismatch = parseDrwaDetails({
+    drwa: { denialCode: 'DRWA_TOKEN_PAUSED', isDrwa: false }
+  });
+  assert(mismatch?.isMismatch === true, 'mismatch flag should be true');
+
+  console.log('DRWA compliance harness: OK');
+};
+
+run().catch((err) => {
+  console.error('DRWA compliance harness: FAIL');
+  console.error(err?.message || err);
+  process.exit(1);
+});
