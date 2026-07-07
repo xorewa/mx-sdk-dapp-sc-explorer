@@ -18,6 +18,7 @@ const run = async () => {
     drwa: { denialCode: 'DRWA_KYC_REQUIRED', isDrwa: true }
   });
   assert(denied?.status === 'restricted', 'denial should map to restricted');
+  assert(denied?.sourceShape === 'canonical', 'canonical DRWA shape expected');
   assert(
     getDrwaStatusLabel(denied.status) === 'Compliance: Restricted',
     'restricted label mismatch'
@@ -39,6 +40,15 @@ const run = async () => {
 
   const unverified = parseDrwaDetails({});
   assert(unverified === null, 'empty payload should return null');
+
+  const legacyNested = parseDrwaDetails({
+    data: { drwa: { hasComplianceSignal: true, regulated: true } }
+  });
+  assert(legacyNested?.status === 'cleared', 'legacy nested fallback should map');
+  assert(
+    legacyNested?.sourceShape === 'legacyNested',
+    'legacy nested fallback should be observable'
+  );
 
   const mismatch = parseDrwaDetails({
     drwa: { denialCode: 'DRWA_TOKEN_PAUSED', isDrwa: false }

@@ -33,6 +33,7 @@ export const parseDrwaDetails = (raw) => {
   if (!raw) {
     return null;
   }
+  const sourceShape = raw?.drwa ? 'canonical' : 'legacyNested';
   const rawDrwa = raw?.drwa ?? raw?.data?.drwa;
   if (!rawDrwa) {
     return null;
@@ -49,6 +50,7 @@ export const parseDrwaDetails = (raw) => {
     denialCode,
     denialMessage,
     hasSignal,
-    isMismatch
+    isMismatch,
+    sourceShape
   };
 };

@@ -6,6 +6,7 @@ export interface DrwaDetails {
   denialMessage?: string;
   hasSignal: boolean;
   isMismatch: boolean;
+  sourceShape: 'canonical' | 'legacyNested';
 }
 
 export const DRWA_DENIAL_LABELS: Record<string, string> = {
@@ -40,6 +41,7 @@ export const parseDrwaDetails = (raw: any): DrwaDetails | null => {
   if (!raw) {
     return null;
   }
+  const sourceShape = raw?.drwa ? 'canonical' : 'legacyNested';
   const rawDrwa = raw?.drwa ?? raw?.data?.drwa;
   if (!rawDrwa) {
     return null;
@@ -60,6 +62,7 @@ export const parseDrwaDetails = (raw: any): DrwaDetails | null => {
     denialCode,
     denialMessage,
     hasSignal,
-    isMismatch
+    isMismatch,
+    sourceShape
   };
 };
