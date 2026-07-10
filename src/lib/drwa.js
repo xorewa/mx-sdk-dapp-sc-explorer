@@ -36,6 +36,7 @@ export const parseDrwaDetails = (raw) => {
   const sourceShape = raw?.drwa ? 'canonical' : 'legacyNested';
   const rawDrwa = raw?.drwa ?? raw?.data?.drwa;
   if (!rawDrwa) {
+    console.warn('Unexpected DRWA response shape', raw);
     return null;
   }
   const denialCode = rawDrwa.denialCode;

@@ -38,8 +38,18 @@ const run = async () => {
   });
   assert(cleared?.status === 'cleared', 'signal should map to cleared');
 
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => {
+    warnings.push(args);
+  };
   const unverified = parseDrwaDetails({});
+  console.warn = originalWarn;
   assert(unverified === null, 'empty payload should return null');
+  assert(
+    warnings.some(([message]) => message === 'Unexpected DRWA response shape'),
+    'unexpected DRWA shape should be observable'
+  );
 
   const legacyNested = parseDrwaDetails({
     data: { drwa: { hasComplianceSignal: true, regulated: true } }
